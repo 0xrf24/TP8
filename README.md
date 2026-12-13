@@ -5,6 +5,7 @@ Gestion fiable des ressources avec `__enter__`, `__exit__` et le module `context
 ## Sommaire
 
 - [Objectifs](#objectifs)
+- [Étapes réalisées](#étapes-réalisées)
 - [Installation](#installation)
 - [Contenu du dépôt](#contenu-du-dépôt)
 - [Principe d'un gestionnaire de contexte](#principe-dun-gestionnaire-de-contexte)
@@ -19,6 +20,21 @@ Gestion fiable des ressources avec `__enter__`, `__exit__` et le module `context
 - Implémenter `__enter__` et `__exit__`.
 - Utiliser `contextlib.contextmanager` et `contextlib.ExitStack`.
 - Garantir la libération des ressources, même en cas d'exception.
+
+## Étapes réalisées
+
+| Étape | Demande de l'énoncé | Code | Test |
+|-------|---------------------|------|------|
+| 1.1 | `__enter__` et `__exit__` | `TempFileWriter` | `test_suppression_meme_en_cas_d_erreur` |
+| 1.2 | `contextlib.contextmanager` | `temp_file` | `test_suppression_meme_en_cas_d_erreur` |
+| 1.3 | Plusieurs fichiers avec `ExitStack` | `ecrire_plusieurs` | `test_plusieurs_fichiers_fermes`, `test_ouverture_partielle` |
+| 2.1 | Connexion et déconnexion | `ConnectionManager` | `test_etat_dans_le_bloc` |
+| 2.2 | Log et connexion avec `ExitStack` | `executer_tache` | `test_tache_reussie`, `test_log_complete_sans_ecraser` |
+| 2.3 | Simulation d'erreur | `executer_tache(erreur=...)` | `test_deconnexion_en_cas_d_erreur` |
+| 3.1 | Lecture du CSV et traitement | `BatchProcessor.traiter` | `test_traitement`, `test_ligne_invalide_ignoree` |
+| 3.2 | Journal des débuts et fins | `Journal` | `test_traitement` |
+| 3.3 | Fermeture garantie | `BatchProcessor.__exit__` | `test_fermeture_en_cas_d_erreur` |
+| 3.4 | Erreurs de lecture et d'écriture | `LectureError`, `EcritureError` | `test_csv_illisible`, `test_ecriture_du_journal_impossible` |
 
 ## Installation
 
@@ -43,6 +59,7 @@ Les commandes se lancent depuis la racine du dépôt.
 | `batch_processor.py` | Exercice 3 |
 | `operations.csv` | Données d'exemple de l'exercice 3 |
 | `test_fichiers.py`, `test_connexion.py`, `test_batch.py` | Tests unitaires |
+| `test_complements.py` | Erreurs d'écriture, cas limites et scripts principaux |
 | `captures/` | Captures d'exécution |
 
 ## Principe d'un gestionnaire de contexte
@@ -139,6 +156,23 @@ python -m unittest -v
 | `test_fichiers.py` | Suppression après erreur, fermeture multiple, annulation SQLite, reprise sur exception |
 | `test_connexion.py` | État de la connexion, déconnexion après erreur, journal, connexions parallèles |
 | `test_batch.py` | Traitement, lignes invalides, CSV absent ou illisible, journal inaccessible, fermeture après erreur |
+| `test_complements.py` | Écriture impossible, liste vide, ouverture partielle, ajout au log, exécution des trois scripts |
+
+### Couverture
+
+Mesurée avec `coverage`, un outil de développement qui n'est pas nécessaire pour exécuter le projet :
+
+```bash
+pip install coverage
+python -m coverage run --branch -m unittest
+python -m coverage report -m --omit="test_*"
+```
+
+| Fichier | Lignes et branches couvertes |
+|---------|------------------------------|
+| `batch_processor.py` | 100 % |
+| `connexion.py` | 100 % |
+| `fichiers_temporaires.py` | 100 % |
 
 ## Captures d'exécution
 
