@@ -1,0 +1,7 @@
+__pycache__/
+*.log
+log.txt
+temp.txt
+a.txt
+b.txt
+c.txt
