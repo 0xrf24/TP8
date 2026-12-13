@@ -8,20 +8,24 @@ class LoggerMixin:
     """Affiche des messages horodatés."""
 
     def tracer(self, message):
+        """Affiche un message horodaté."""
         print(f"[{datetime.now()}] {message}")
 
 
 class ConnectionManager(LoggerMixin):
     def __init__(self, service_name):
+        """Prépare une connexion à service_name, encore fermée."""
         self.service_name = service_name
         self.connecte = False
 
     def __enter__(self):
+        """Établit la connexion simulée."""
         self.connecte = True
         self.tracer(f"Connexion à {self.service_name} établie.")
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
+        """Déconnecte et signale l'erreur éventuelle, sans l'absorber."""
         self.connecte = False
         self.tracer(f"Déconnexion de {self.service_name}.")
         if exc_type:
@@ -44,6 +48,7 @@ def executer_tache(service, chemin_log="log.txt", erreur=None):
 # Extension : plusieurs connexions traitées en parallèle
 def connexions_paralleles(services):
     def traiter(service):
+        """Ouvre puis ferme une connexion."""
         with ConnectionManager(service) as conn:
             return conn.service_name
 

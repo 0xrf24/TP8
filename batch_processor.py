@@ -29,10 +29,12 @@ class Journal:
     """Gestionnaire de contexte du fichier journal."""
 
     def __init__(self, chemin):
+        """Mémorise les chemins, sans ouvrir de fichier."""
         self.chemin = chemin
         self.fichier = None
 
     def __enter__(self):
+        """Ouvre les fichiers et retourne le gestionnaire."""
         try:
             self.fichier = open(self.chemin, "a", encoding="utf-8")
         except OSError as erreur:
@@ -40,6 +42,7 @@ class Journal:
         return self
 
     def ecrire(self, message):
+        """Ajoute une ligne horodatée au journal."""
         try:
             self.fichier.write(f"[{datetime.now()}] {message}\n")
             self.fichier.flush()
@@ -47,6 +50,7 @@ class Journal:
             raise EcritureError(f"Écriture impossible : {erreur}") from erreur
 
     def __exit__(self, exc_type, exc_value, traceback):
+        """Ferme les fichiers sans absorber l'erreur."""
         self.fichier.close()
         return False
 
@@ -55,11 +59,13 @@ class BatchProcessor:
     """Ouvre le CSV et le journal, puis garantit leur fermeture."""
 
     def __init__(self, chemin_csv, chemin_journal="journal.log"):
+        """Mémorise les chemins, sans ouvrir de fichier."""
         self.chemin_csv = chemin_csv
         self.journal = Journal(chemin_journal)
         self.fichier = None
 
     def __enter__(self):
+        """Ouvre les fichiers et retourne le gestionnaire."""
         self.journal.__enter__()
         try:
             self.fichier = open(self.chemin_csv, encoding="utf-8", newline="")
@@ -78,6 +84,7 @@ class BatchProcessor:
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
+        """Ferme les fichiers sans absorber l'erreur."""
         try:
             self.fichier.close()
             if exc_type:
@@ -91,6 +98,7 @@ class BatchProcessor:
         return False
 
     def _lignes(self):
+        """Produit les lignes non vides avec leur numéro."""
         lecteur = csv.reader(self.fichier, delimiter=";")
         try:
             for champs in lecteur:

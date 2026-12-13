@@ -6,6 +6,7 @@ from pathlib import Path
 
 
 def journaliser(message):
+    """Affiche un message précédé de la date et de l'heure."""
     print(f"[{datetime.now()}] {message}")
 
 
@@ -14,14 +15,17 @@ class TempFileWriter:
     """Fichier temporaire supprimé à la sortie du bloc with."""
 
     def __init__(self, chemin="temp.txt"):
+        """Mémorise la configuration, sans rien ouvrir."""
         self.filepath = Path(chemin)
 
     def __enter__(self):
+        """Acquiert la ressource et la retourne au bloc with."""
         self.f = self.filepath.open("w", encoding="utf-8")
         journaliser(f"Ouverture de {self.filepath.name}")
         return self.f
 
     def __exit__(self, exc_type, exc_val, exc_tb):
+        """Libère la ressource ; la valeur retournée décide si l'erreur est absorbée."""
         self.f.close()
         self.filepath.unlink(missing_ok=True)
         journaliser(f"Fermeture et suppression de {self.filepath.name}")
@@ -31,6 +35,7 @@ class TempFileWriter:
 # Partie 2 : la même chose avec contextlib.contextmanager
 @contextmanager
 def temp_file(chemin="temp.txt"):
+    """Version générateur de TempFileWriter."""
     path = Path(chemin)
     f = path.open("w", encoding="utf-8")
     try:
@@ -69,13 +74,16 @@ class IgnorerErreur:
     """Absorbe les exceptions des types donnés et les mémorise."""
 
     def __init__(self, *types):
+        """Mémorise la configuration, sans rien ouvrir."""
         self.types = types
         self.erreur = None
 
     def __enter__(self):
+        """Acquiert la ressource et la retourne au bloc with."""
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
+        """Libère la ressource ; la valeur retournée décide si l'erreur est absorbée."""
         if exc_type and issubclass(exc_type, self.types):
             self.erreur = exc_val
             journaliser(f"Erreur ignorée : {exc_val}")
